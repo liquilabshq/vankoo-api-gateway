@@ -16,7 +16,14 @@ spring:
                   - GET
                   - POST
                   - PUT
+                  # PATCH: completar el perfil (PATCH /profile/api/v1/companies/me/profile).
+                  - PATCH
                   - DELETE
+                  # Sin OPTIONS el navegador no pasa: antes de un POST con
+                  # Content-Type: application/json a otro origen manda una
+                  # petición de comprobación previa, y si se rechaza, el POST
+                  # real nunca se envía. Con curl no ocurre.
+                  - OPTIONS
                 allowedHeaders: "*"
 
 eureka:
@@ -37,6 +44,12 @@ management:
       exposure:
         # Exponemos todos en Docker para monitoreo (Prometheus/Grafana listos para el futuro)
         include: "*"
+  # Histograma de latencias de las peticiones: Prometheus calcula con él el p95
+  # del SLO de latencia (histogram_quantile sobre http_server_requests_seconds_bucket).
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
   endpoint:
     gateway:
       access: unrestricted # Permitimos acceso sin restricciones a este endpoint para facilitar el monitoreo de rutas en Docker
